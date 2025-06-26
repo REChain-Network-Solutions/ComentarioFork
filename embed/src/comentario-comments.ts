@@ -957,6 +957,10 @@ export class ComentarioComments extends ComentarioBase implements WebComponent {
                     .classes('avatar-img')
                     .attr({src: this.apiService.getAvatarUrl(user!.id, this.avatarSize), loading: 'lazy', alt: ''});
 
+            // The user has no name set. Render as anonymous.
+            case !user!.name:
+                return UIToolkit.div('avatar', 'bg-anonymous');
+
             // The user has no avatar: render a circle containing their initial
             default:
                 return UIToolkit.div('avatar', `bg-${user!.colourIndex}`).html(user!.name[0].toUpperCase());
