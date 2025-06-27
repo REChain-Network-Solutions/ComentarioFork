@@ -13,6 +13,10 @@ workflow:
         PUSH_IMAGE: "true"
         ENV_HOST: edge.comentario.app
         HELM_CHANNEL: edge
+    - if: $CI_COMMIT_BRANCH == "import-avatars"
+      variables:
+        VERSION: "$CI_COMMIT_BRANCH-$CI_COMMIT_SHORT_SHA"
+        PUSH_IMAGE: "true"
 
     - if: $CI_COMMIT_SHORT_SHA
       variables:
