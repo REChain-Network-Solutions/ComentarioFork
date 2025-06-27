@@ -180,6 +180,7 @@ func comentarioImportV1(curUser *data.User, domain *data.Domain, buf []byte) *Im
 			&curUser.ID,
 			&domain.ID,
 			commenter.JoinDate,
+			commenter.AvatarURL,
 		); err != nil {
 			return result.WithError(err)
 		} else {
@@ -345,6 +346,7 @@ func comentarioImportV3(curUser *data.User, domain *data.Domain, buf []byte) *Im
 			&curUser.ID,
 			&domain.ID,
 			time.Time(commenter.CreatedTime),
+			"",
 		); err != nil {
 			return result.WithError(err)
 		} else {

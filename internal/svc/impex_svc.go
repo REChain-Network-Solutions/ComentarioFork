@@ -120,7 +120,7 @@ func insertCommentsForParent(parentID uuid.UUID, commentParentMap map[uuid.UUID]
 }
 
 // importUserByEmail adds the specified user/domain user, returning the user and whether user and domain user were added
-func importUserByEmail(email, federatedIdpID, name, websiteURL, remarks string, realEmail, federatedSSO bool, curUserID, domainID *uuid.UUID, creationTime time.Time) (*data.User, bool, bool, error) {
+func importUserByEmail(email, federatedIdpID, name, websiteURL, remarks string, realEmail, federatedSSO bool, curUserID, domainID *uuid.UUID, creationTime time.Time, avatarURL string) (*data.User, bool, bool, error) {
 	// Try to find an existing user with the same email
 	var user *data.User
 	if u, err := Services.UserService(nil).FindUserByEmail(email); err == nil {
@@ -140,7 +140,7 @@ func importUserByEmail(email, federatedIdpID, name, websiteURL, remarks string, 
 		return nil, false, false, err
 	}
 
-	// Persist a new user instance, if it doesn't exist
+	// Persist a new user instance if it doesn't exist
 	var userAdded bool
 	if user == nil {
 		user = data.NewUser(email, name).
@@ -156,8 +156,10 @@ func importUserByEmail(email, federatedIdpID, name, websiteURL, remarks string, 
 			return nil, false, false, err
 		}
 
-		// If the email is real and Gravatar is enabled, enqueue a fetching operation
-		if realEmail && Services.DynConfigService().GetBool(data.ConfigKeyIntegrationsUseGravatar) {
+		if avatarURL != "" {
+			Services.AvatarProcessor().Enqueue(&user.ID, avatarURL, false)
+		} else if realEmail && Services.DynConfigService().GetBool(data.ConfigKeyIntegrationsUseGravatar) {
+			// If the email is real and Gravatar is enabled, enqueue a fetching operation
 			Services.GravatarProcessor().Enqueue(&user.ID, user.Email)
 		}
 		userAdded = true

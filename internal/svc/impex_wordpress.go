@@ -236,6 +236,7 @@ func wordpressMakeUserMap(curUserID, domainID *uuid.UUID, exp rssXML) (userMap m
 					curUserID,
 					domainID,
 					wordpressParseDate(comment.Date),
+					"",
 				); err != nil {
 					return
 				}

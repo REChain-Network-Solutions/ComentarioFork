@@ -258,6 +258,7 @@ func disqusMakeUserMap(curUserID, domainID *uuid.UUID, exp disqusXML) (userIDMap
 			curUserID,
 			domainID,
 			post.CreationDate,
+			"",
 		); err != nil {
 			return
 		}

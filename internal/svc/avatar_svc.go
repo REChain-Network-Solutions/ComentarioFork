@@ -39,6 +39,12 @@ type AvatarService interface {
 	UpdateByUserID(userID *uuid.UUID, r io.Reader, isCustom bool) error
 }
 
+// AvatarProcessor performs Avatars download and processing in an async manner
+type AvatarProcessor interface {
+	// Enqueue adds a request to the queue
+	Enqueue(userID *uuid.UUID, avatarURL string, isCustom bool)
+}
+
 type GravatarProcessor interface {
 	// Enqueue adds a request to the queue
 	Enqueue(userID *uuid.UUID, userEmail string)
@@ -225,6 +231,73 @@ func newGravatarProcessor() GravatarProcessor {
 	}
 	go p.run()
 	return p
+}
+
+// newAvatarProcessor creates a new AvatarProcessor instance
+func newAvatarProcessor() AvatarProcessor {
+	p := &avatarProcessor{
+		incoming: make(chan bool),
+	}
+	go p.run()
+	return p
+}
+
+// avatarProcessor is a background Avatar processor
+type avatarProcessor struct {
+	mu       sync.Mutex
+	queue    list.List
+	incoming chan bool
+}
+
+// gravatarRequest represents user metadata for fetching an avatar from Gravatar
+type avatarRequest struct {
+	userID    *uuid.UUID
+	avatarURL string
+	isCustom  bool
+}
+
+func (p *avatarProcessor) Enqueue(userID *uuid.UUID, avatarURL string, isCustom bool) {
+	logger.Debugf("avatarProcessor.Enqueue(%s, %q, %t)", userID, avatarURL, isCustom)
+
+	// Enqueue the request
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.queue.PushBack(&avatarRequest{userID: userID, avatarURL: avatarURL, isCustom: isCustom})
+
+	// Ping the avatar fetcher, non-blocking
+	select {
+	case p.incoming <- true:
+	default:
+	}
+}
+
+// run continuously processes the queue
+func (p *avatarProcessor) run() {
+	// Loop until there are no more requests
+	for {
+		// Fetch the first request
+		var req *avatarRequest
+		p.mu.Lock()
+		if el := p.queue.Front(); el != nil {
+			req = p.queue.Remove(el).(*avatarRequest)
+		} else {
+			// The queue is empty, clear the incoming flag, non-blocking
+			select {
+			case <-p.incoming:
+			default:
+			}
+		}
+		p.mu.Unlock()
+
+		// If there's anything to process, execute an avatar update
+		if req != nil {
+			// We intentionally run this in a non-transactional context, since it's a background operation
+			_ = Services.AvatarService(nil).DownloadAndUpdateByUserID(req.userID, req.avatarURL, req.isCustom)
+		} else {
+			// The queue was empty, pause until we get an incoming request
+			<-p.incoming
+		}
+	}
 }
 
 // gravatarProcessor is a background Gravatar processor
