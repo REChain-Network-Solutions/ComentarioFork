@@ -48,6 +48,8 @@ type ServiceManager interface {
 	DynConfigService() DynConfigService
 	// GravatarProcessor returns an instance of GravatarProcessor
 	GravatarProcessor() GravatarProcessor
+	// AvatarProcessor performs asynchronous downloading and processing of user avatars.
+	AvatarProcessor() AvatarProcessor
 	// I18nService returns an instance of I18nService
 	I18nService() I18nService
 	// ImportExportService returns an instance of ImportExportService
@@ -107,6 +109,8 @@ type serviceManager struct {
 	db          *persistence.Database // Connected database instance
 	gp          GravatarProcessor     // Instance of a GravatarProcessor (lazy-inited)
 	gpMu        sync.Mutex            // Mutex for gp
+	ap          AvatarProcessor       // Instance of an AvatarProcessor (lazy-inited)
+	apMu        sync.Mutex            // Mutex for ap
 	ptf         PageTitleFetcher      // Instance of a PageTitleFetcher (lazy-inited)
 	ptfMu       sync.Mutex            // Mutex for ptf
 	cleanSvc    CleanupService        // Cleanup service singleton
@@ -143,6 +147,15 @@ func (m *serviceManager) GravatarProcessor() GravatarProcessor {
 		m.gp = newGravatarProcessor()
 	}
 	return m.gp
+}
+
+func (m *serviceManager) AvatarProcessor() AvatarProcessor {
+	m.apMu.Lock()
+	defer m.apMu.Unlock()
+	if m.ap == nil {
+		m.ap = newAvatarProcessor()
+	}
+	return m.ap
 }
 
 func (m *serviceManager) AuthService(tx *persistence.DatabaseTx) AuthService {
