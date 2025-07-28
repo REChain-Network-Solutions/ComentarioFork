@@ -18,3 +18,5 @@ This [dynamic configuration](/configuration/backend/dynamic) parameter controls 
 * If set to `Off`, deleted comments will be hidden in the comment tree immediately, as well as all its child comments.
 
 This setting doesn't affect comment display in the Administration UI (it has a separate switch for hiding deleted comments).
+
+This default value of this setting can be overridden at startup using the environment variable `DYN_DEFAULT_DOMAIN_DEFAULTS_COMMENTS_SHOWDELETED`.

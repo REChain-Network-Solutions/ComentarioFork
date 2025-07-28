@@ -21,3 +21,5 @@ When RSS is enabled, the users will be able to subscribe to comment feeds using:
 
 * `RSS` dropdown button under the [comment editor](/kb/comment-editor) (left of the sorting buttons).
 * `Comment RSS feed` links in Domain properties and Domain page properties.
+
+This default value of this setting can be overridden at startup using the environment variable `DYN_DEFAULT_DOMAIN_DEFAULTS_COMMENTS_RSS_ENABLED`.

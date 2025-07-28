@@ -20,3 +20,5 @@ Comentario keeps a counter of failed login attempts for each user.
 * The failed login attempt counter gets reset to zero as soon as the user has successfully logged in.
 
 This mechanism is mostly intended to safeguard users against brute-force attacks on their passwords. In order to disable it, set the value to `0`.
+
+This default value of this setting can be overridden at startup using the environment variable `DYN_DEFAULT_AUTH_LOGIN_LOCAL_MAXATTEMPTS`.

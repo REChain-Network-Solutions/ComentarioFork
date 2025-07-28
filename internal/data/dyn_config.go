@@ -2,14 +2,20 @@ package data
 
 import (
 	"fmt"
+	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag/conv"
 	"github.com/google/uuid"
+	"github.com/op/go-logging"
 	"gitlab.com/comentario/comentario/internal/api/models"
 )
+
+// logger represents a package-wide logger instance
+var logger = logging.MustGetLogger("data")
 
 // DynConfigItemSectionKey is a key of dynamic configuration item section
 type DynConfigItemSectionKey string
@@ -197,6 +203,11 @@ const (
 // ConfigKeyDomainDefaultsPrefix is a prefix given to domain setting keys that turn them into global domain defaults keys
 const ConfigKeyDomainDefaultsPrefix = "domain.defaults."
 
+func getInitialDynConfigItemEnvVar(key DynConfigItemKey) (string, bool) {
+	name := "DYN_DEFAULT_" + strings.ToUpper(strings.ReplaceAll(string(key), ".", "_"))
+	return os.LookupEnv(name)
+}
+
 // DefaultDynInstanceConfig is the default dynamic instance configuration
 var DefaultDynInstanceConfig = DynConfigMap{
 	ConfigKeyAuthEmailUpdateEnabled:                                         {DefaultValue: "false", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
@@ -221,4 +232,16 @@ var DefaultDynInstanceConfig = DynConfigMap{
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyLocalSignupEnabled:       {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeyFederatedSignupEnabled:   {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
 	ConfigKeyDomainDefaultsPrefix + DomainConfigKeySsoSignupEnabled:         {DefaultValue: "true", Datatype: ConfigDatatypeBool, Section: DynConfigItemSectionAuth},
+}
+
+func init() {
+	for key, item := range DefaultDynInstanceConfig {
+		value, override := getInitialDynConfigItemEnvVar(key)
+		if override {
+			if err := item.ValidateValue(value); err != nil {
+				logger.Fatalf("bad override for %q: %v", key, err)
+			}
+			item.DefaultValue = value
+		}
+	}
 }
