@@ -10,6 +10,7 @@ export const UI_LANGUAGES = {
     'vi':      'Tiếng Việt (Vietnamese)',
     'zh-Hans': '简体中文 (Simplified Chinese)',
     'zh-Hant': '繁體中文 (Traditional Chinese)',
+    'ko':      '한국어 (Korean)',
 };
 
 /** Canned regular expressions. */
