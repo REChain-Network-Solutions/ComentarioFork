@@ -4,13 +4,13 @@ export const UI_LANGUAGES = {
     'de':      'Deutsch (German)',
     'es':      'español (Spanish)',
     'fr':      'français (French)',
+    'ko':      '한국어 (Korean)',
     'nl':      'Nederlands (Dutch)',
     'pt-BR':   'português (Brazilian Portuguese)',
     'ru':      'русский (Russian)',
     'vi':      'Tiếng Việt (Vietnamese)',
     'zh-Hans': '简体中文 (Simplified Chinese)',
     'zh-Hant': '繁體中文 (Traditional Chinese)',
-    'ko':      '한국어 (Korean)',
 };
 
 /** Canned regular expressions. */
