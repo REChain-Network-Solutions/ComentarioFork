@@ -16,5 +16,7 @@ This [dynamic configuration](/configuration/backend/dynamic) parameter configure
 
 * If set to `On`, commenters can insert [tables](/kb/markdown#tables) in comments.
 * If set to `Off`, commenters won't be able to insert tables, and the corresponding markup will be removed from the resulting text.
- 
+
 This setting only applies to newly written comments and does not affect tables in existing comments.
+
+This default value of this setting can be overridden at startup using the environment variable `DYN_DEFAULT_DOMAIN_DEFAULTS_MARKDOWN_TABLES_ENABLED`.

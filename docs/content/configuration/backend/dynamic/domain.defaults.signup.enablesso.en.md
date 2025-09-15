@@ -22,3 +22,5 @@ This [dynamic configuration](/configuration/backend/dynamic) parameter controls 
 * If set to `Off`, SSO registration on websites embedding comments will be forbidden.
 
 This setting doesn't affect *SSO users who are already registered*. They will be able to log in even when this setting is disabled. To disable SSO login completely, switch it off in the domain's [authentication settings](/configuration/frontend/domain/authentication).
+
+This default value of this setting can be overridden at startup using the environment variable `DYN_DEFAULT_DOMAIN_DEFAULTS_SIGNUP_ENABLESSO`.

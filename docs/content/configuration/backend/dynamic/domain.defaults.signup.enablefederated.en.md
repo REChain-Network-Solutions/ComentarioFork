@@ -21,3 +21,5 @@ This [dynamic configuration](/configuration/backend/dynamic) parameter controls 
 This setting doesn't apply to the Administration UI, which uses a [separate configuration item](auth.signup.enabled) for that.
 
 It also doesn't affect *existing users*, i.e. those already registered. They will be able to log in even when this setting is disabled. To disable federated login completely, switch off undesirable providers in the domain's [authentication settings](/configuration/frontend/domain/authentication).
+
+This default value of this setting can be overridden at startup using the environment variable `DYN_DEFAULT_DOMAIN_DEFAULTS_SIGNUP_ENABLEFEDERATED`.

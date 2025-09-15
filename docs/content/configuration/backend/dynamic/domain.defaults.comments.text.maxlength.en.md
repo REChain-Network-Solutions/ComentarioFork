@@ -21,3 +21,5 @@ It defines how long comment texts can be on a specific domain, representing the 
 
 * The lowest possible value for this setting is the "Twitter limit" of `140` characters.
 * The top (physical) limit is `1048576` (1 MiB).
+
+This default value of this setting can be overridden at startup using the environment variable `DYN_DEFAULT_DOMAIN_DEFAULTS_COMMENTS_TEXT_MAXLENGTH`.

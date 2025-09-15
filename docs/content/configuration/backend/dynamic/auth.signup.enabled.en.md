@@ -20,3 +20,5 @@ This [dynamic configuration](/configuration/backend/dynamic) parameter controls 
 * If set to `Off`, new user registrations are forbidden.
 
 This setting applies only to the Administration UI. It can be useful for (temporarily) preventing new sign-ups.
+
+This default value of this setting can be overridden at startup using the environment variable `DYN_DEFAULT_AUTH_SIGNUP_ENABLED`.
